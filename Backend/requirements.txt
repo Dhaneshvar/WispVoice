@@ -1,0 +1,8 @@
+Flask>=3.0,<4.0
+flask-cors>=4.0,<7.0
+requests>=2.31,<3.0
+python-dotenv>=1.0,<2.0
+opencv-python>=4.9,<5.0
+# The native cursor uses mp.solutions.face_mesh; newer releases removed this API.
+mediapipe==0.10.21
+PyAutoGUI>=0.9.54,<1.0
