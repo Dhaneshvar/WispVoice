@@ -1,49 +1,54 @@
-# WispVoice GhostCursor AAC
-
-WispVoice is an accessibility-first AAC application for Open Board Format communication boards, drawing-based expression, AI sentence assistance, speech output, and hands-free facial interaction.
+# WispVoice
 
 ![WispVoice](Frontend/public/wispvoice-banner.svg)
 
 **WispVoice — communicate your way.**
 
-## Complete user flow
+WispVoice is an accessibility-first AAC application that combines Open Board Format communication boards, contextual word discovery, SketchSpell drawing, AI sentence assistance, speech output, emergency alerts, and hands-free facial interaction.
 
-1. The app opens on GhostCam.
-2. GhostCam guides the user through camera access, face positioning, nose-pointer movement, eye movement, and blink-click calibration.
-3. The user completes calibration or selects Skip for demo.
-4. The app opens Spellboard with the existing AAC board workflow.
-5. Spellboard shows a square GhostCam corner dock. After permission is granted, the dock automatically attaches the live camera preview.
-6. The dock can be expanded, minimized, pinned to four corners, or dragged by its header.
-7. The user selects symbols from a board, draws in SketchSpell, or uses GhostCam input.
-8. AI suggestions update as words are added. The user chooses a suggestion and can speak it aloud.
-9. SketchSpell remains available in the Spellboard sidebar and includes a larger canvas with Undo, Redo, Clear, and Analyze controls.
+## What WispVoice provides
 
-## Modes
+- AAC Spellboard support for `.obf` and `.obz` files.
+- Searchable, selectable board collections with compact visual previews.
+- Contextual next-word suggestions such as `bottle → water → drink → please`.
+- Nose-pointer and blink-click interaction through GhostCursor.
+- SketchSpell drawing with mouse support, undo, redo, clear, and AI analysis.
+- AI-assisted sentence completion using Azure OpenAI, Gemini, or Grok/xAI-compatible APIs.
+- Browser speech output with speaker mute/unmute controls.
+- Persistent emergency siren and caregiver WhatsApp notifications through Twilio.
+- Light mode and neon Halloween night mode.
 
-- Spellboard: AAC boards using `.obf` and `.obz` files. Users can upload board sets, choose symbols, build phrases, view AI suggestions, speak, and review history.
-- GhostCam: local browser face landmarks, nose/head pointer guidance, intentional blink selection, and long-blink confirmation.
-- SketchSpell: draw an object such as a ball or bat, send it for AI identification, confirm the recognized word, and use it in communication.
+## User flow
 
-## GhostCam corner dock
+1. Open WispVoice and enter GhostCam onboarding.
+2. Allow camera access and complete face, nose, eye, and blink calibration.
+3. Open Spellboard and choose an uploaded or sample board.
+4. Search boards by name or symbol, for example `bed`, `water`, or `food`.
+5. Select words to build a sentence. Contextual suggestions appear above the main grid.
+6. Use SketchSpell when drawing is easier than selecting a symbol.
+7. Review AI sentence suggestions, select the preferred sentence, and speak it.
+8. Use the emergency siren when urgent help is needed.
 
-The GhostCam dock is intentionally separate from the board so it does not consume board space. It supports:
+## Spellboard and board discovery
 
-- Automatic camera connection after permission is granted
-- Camera ON/OFF state
-- Start and Pause controls
-- Square face preview
-- Expand and Minimize controls
-- Pinning to top-left, top-right, bottom-left, or bottom-right
-- Dragging the expanded header to a custom screen position
-- Quick access to SketchSpell
+The left board rail supports:
 
-If a browser permission is granted but the preview is paused, press Start camera in the dock to reconnect the stream.
+- `.obf` and `.obz` uploads.
+- Board preview thumbnails.
+- Board selection and deletion.
+- Search by board name or symbol label.
+- Previous/next board navigation for fast cycling.
+- Contextual suggestions across all loaded boards.
 
-## GhostCam calibration
+The local contextual relationship engine is intentionally fast and predictable. It uses AAC-friendly relationships for common concepts such as food, drinks, pain, help, home, and actions. It works without an AI request and does not rearrange the user's main board.
 
-## Native nose cursor (Windows demo)
+## GhostCursor
 
-Browser landmark detection cannot move the operating-system cursor by itself. The optional Python controller in `Backend/ghost_cursor.py` bridges that gap:
+GhostCursor supports two related interaction modes:
+
+### Native Windows cursor mode
+
+Run the Python controller when you need the cursor to move across the entire Windows desktop:
 
 ```powershell
 cd Backend
@@ -51,21 +56,76 @@ pip install -r requirements.txt
 python ghost_cursor.py
 ```
 
-It uses MediaPipe Face Mesh landmark 4 as the nose anchor, maps calibrated head movement to the screen, smooths motion, and triggers one left click only after a deliberate short blink. Press `C` to recalibrate the neutral head position and `Esc` to stop. Keep the browser GhostCam preview paused while running this native controller because Windows normally allows only one application to own the webcam at a time.
+Features:
 
-The onboarding wizard includes camera check, face scan, nose-pointer calibration, eye-movement calibration, and blink-click practice. Natural mode works without face paint. Optional neon face paint is only a Halloween presentation layer and is not required. Use only products labeled for skin and never use products near the eyes unless explicitly intended for that area.
+- MediaPipe Face Mesh nose landmark tracking.
+- Calibrated and smoothed Windows cursor movement.
+- Deliberate blink-to-click using adaptive eye-aspect-ratio calibration.
+- Nose-based scrolling: move the nose near the top or bottom of the camera frame.
+- `C` recalibrates the neutral nose position.
+- `Esc` stops the controller and releases the webcam.
+- The Python window displays live EAR, threshold, blink, and scroll status.
 
-## AI providers
+When native mode is running, it owns the webcam. Pause the browser GhostCam preview to avoid camera contention.
 
-The backend uses a provider-neutral gateway. Watsonx is not required. Supported options are Azure OpenAI, Gemini, and OpenAI-compatible providers such as Grok.
+### Browser GhostCam mode
+
+The browser dock provides:
+
+- Square live preview.
+- Nose marker and eye-shaped tracking markers.
+- Virtual browser cursor and blink-click feedback.
+- Expand, minimize, drag, and corner positioning.
+- Nose-pointer enable/disable setting.
+- Cursor sensitivity setting.
+- Center-screen blink confirmation and optional voice feedback.
+
+The browser mode is useful for app-only interaction. Native mode is required for controlling applications outside the browser.
+
+## SketchSpell
+
+SketchSpell is a drawing-to-communication panel:
+
+1. Hold the physical mouse button and draw on the canvas.
+2. Use Undo, Redo, or Clear as needed.
+3. Select Analyze drawing.
+4. Confirm the recognized word and add it to the communication flow.
+
+The canvas uses pointer capture and coordinate scaling so it remains usable across panel sizes. Nose movement alone currently controls the pointer; nose-as-pen drawing requires a separate pen-down/pen-up gesture mode.
+
+## Emergency alerts
+
+The emergency button is always visible above the workspace. Selecting an emergency category:
+
+- Starts a repeating siren.
+- Speaks the selected emergency phrase.
+- Sends a caregiver WhatsApp message through Twilio.
+- Keeps ringing until the user selects **Stop siren — caretaker arrived**.
+
+Categories include help, pain, call caregiver, and medical emergency.
+
+## Environment configuration
+
+Create `Backend/.env` locally. Never commit it. Use `Backend/.env.example` as the template.
+
+### AI provider
+
+Choose one provider:
 
 ```env
 AI_PROVIDER=azure
+```
+
+Azure OpenAI:
+
+```env
 AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com
+AZURE_OPENAI_DEPLOYMENT=your-deployment-name
 AZURE_OPENAI_API_KEY=your-key
-AZURE_OPENAI_DEPLOYMENT=your-deployment
 AZURE_OPENAI_API_VERSION=2024-10-21
 ```
+
+Gemini:
 
 ```env
 AI_PROVIDER=gemini
@@ -73,49 +133,73 @@ GEMINI_API_KEY=your-key
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
+Grok/xAI:
+
 ```env
-AI_PROVIDER=openai_compatible
-OPENAI_COMPATIBLE_URL=https://api.x.ai/v1/chat/completions
+AI_PROVIDER=grok
 OPENAI_COMPATIBLE_API_KEY=your-key
+OPENAI_COMPATIBLE_URL=https://api.x.ai/v1/chat/completions
 OPENAI_COMPATIBLE_MODEL=grok-4-fast-reasoning
 ```
 
-Keep credentials in backend environment variables only.
+### Twilio WhatsApp
+
+```env
+TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+TWILIO_AUTH_TOKEN=your_twilio_auth_token
+TWILIO_WHATSAPP_FROM=whatsapp:+14155238886
+CARETAKER_WHATSAPP_TO=whatsapp:+91XXXXXXXXXX
+WISPVOICE_USER_NAME=Alex
+```
+
+For Twilio Sandbox testing, the caretaker must join the configured WhatsApp Sandbox. Phone numbers must use the `whatsapp:+countrycode...` format.
 
 ## Run locally
 
-```bash
-cd Frontend
-npm install
-npm run dev
-```
+Terminal 1 — backend:
 
-```bash
+```powershell
 cd Backend
 pip install -r requirements.txt
 python main.py
 ```
 
-Camera access requires localhost or HTTPS. Browser speech uses the Web Speech API. Build the frontend with `npm run build`.
+Terminal 2 — frontend:
 
-## Privacy and safety
+```powershell
+cd Frontend
+npm install
+npm run dev
+```
 
-- Face landmark processing runs in the browser.
-- Camera access is user-controlled and can be paused.
-- Keyboard, mouse, and touch remain available as fallbacks.
-- AI suggestions do not replace the user's original input automatically.
-- Caregiver calls and external messages should require explicit confirmation.
+Open `http://localhost:8080`.
+
+Terminal 3 — optional native cursor:
+
+```powershell
+cd Backend
+python ghost_cursor.py
+```
+
+Use the backend for AI, drawing, and Twilio requests. Use `ghost_cursor.py` only when native Windows cursor control is required.
 
 ## Technology stack
 
-- React, TypeScript, and Vite
-- Tailwind CSS and Framer Motion
-- MediaPipe Face Landmarker
-- Open Board Format `.obf` / `.obz` parser
-- Flask and Flask-CORS backend
-- Requests and python-dotenv
-- Azure OpenAI, Gemini, or OpenAI-compatible AI APIs
-- Browser Speech Synthesis API
-- Progressive Web App service worker
+- React, TypeScript, Vite, Tailwind CSS, and Framer Motion.
+- MediaPipe Face Landmarker in the browser and Face Mesh in the native controller.
+- Open Board Format `.obf` / `.obz` parsing.
+- Flask and Flask-CORS.
+- Python OpenCV, PyAutoGUI, and MediaPipe for native cursor control.
+- Azure OpenAI, Gemini, or Grok/xAI-compatible APIs.
+- Twilio WhatsApp Messaging API.
+- Browser Speech Synthesis API.
+- PWA service worker.
 
-The backend dependencies are listed in `Backend/requirements.txt`.
+## Privacy and safety
+
+- Do not commit `.env` or API credentials.
+- Camera access is permission-controlled and can be stopped.
+- Native cursor control is optional and runs locally.
+- AI suggestions do not replace the user's original words automatically.
+- Emergency messages should be tested with a caregiver before real use.
+- WispVoice is a hackathon prototype, not a medical device.
