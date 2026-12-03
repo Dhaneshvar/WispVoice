@@ -4,12 +4,27 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
 import os
+import requests
 
 from ai_provider import complete_text, identify_drawing
 
 load_dotenv()
 
 app = Flask(__name__)
+@app.route("/api/emergency", methods=["POST"])
+def emergency_alert():
+    data = request.get_json(silent=True) or {}
+    phrase = str(data.get("message", "Emergency alert from WispVoice"))
+    sid, token = os.getenv("TWILIO_ACCOUNT_SID"), os.getenv("TWILIO_AUTH_TOKEN")
+    sender, recipient = os.getenv("TWILIO_WHATSAPP_FROM"), os.getenv("CARETAKER_WHATSAPP_TO")
+    if not all([sid, token, sender, recipient]):
+        return jsonify({"success": False, "error": "Twilio WhatsApp is not configured in .env"}), 503
+    try:
+        response = requests.post(f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json", auth=(sid, token), data={"From": sender, "To": recipient, "Body": f"WispVoice emergency alert: {phrase}"}, timeout=15)
+        response.raise_for_status()
+        return jsonify({"success": True, "sid": response.json().get("sid")})
+    except requests.RequestException as error:
+        return jsonify({"success": False, "error": str(error)}), 502
 CORS(app)  # 🔥 Enable CORS for all routes
 
 # --------------------------------------------------

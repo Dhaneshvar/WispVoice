@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import {
   Phone,
   Heart,
   HelpCircle
+  ,Siren
 } from "lucide-react";
 
 const emergencyPhrases = [
@@ -21,6 +22,21 @@ const emergencyPhrases = [
 export default function EmergencyButton() {
   const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const [alarmActive, setAlarmActive] = useState(false);
+
+  useEffect(() => {
+    if (!alarmActive) return;
+    const ring = () => {
+      const audio = new AudioContext();
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.type = "sawtooth"; oscillator.frequency.setValueAtTime(680, audio.currentTime); oscillator.frequency.linearRampToValueAtTime(940, audio.currentTime + .35); gain.gain.value = .1;
+      oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + .45);
+      window.setTimeout(() => void audio.close(), 600);
+    };
+    ring(); const timer = window.setInterval(ring, 900);
+    return () => window.clearInterval(timer);
+  }, [alarmActive]);
 
   const speakEmergency = (phrase: string) => {
     if ('speechSynthesis' in window) {
@@ -46,7 +62,14 @@ export default function EmergencyButton() {
 
   const handleEmergencyClick = (key: string) => {
     const phrase = t(`emergency.${key}`);
+    setAlarmActive(true);
     speakEmergency(phrase);
+    const audio = new AudioContext();
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = "sawtooth"; oscillator.frequency.value = 720; gain.gain.value = 0.08;
+    oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + 0.45);
+    fetch("http://127.0.0.1:5000/api/emergency", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: phrase }) }).catch(() => undefined);
   };
 
   return (
@@ -54,7 +77,7 @@ export default function EmergencyButton() {
       {/* Floating Emergency Button - Always Visible */}
       <motion.button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full bg-destructive text-destructive-foreground shadow-xl flex items-center justify-center"
+        className="fixed bottom-6 right-28 z-[100] w-20 h-20 rounded-full bg-destructive text-destructive-foreground shadow-2xl flex items-center justify-center sm:right-28"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         aria-label={t("emergency.title")}
@@ -74,7 +97,7 @@ export default function EmergencyButton() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 z-50 bg-foreground/80"
+              className="fixed inset-0 z-[101] bg-foreground/80"
             />
 
             {/* Modal */}
@@ -82,7 +105,7 @@ export default function EmergencyButton() {
               initial={{ opacity: 0, scale: 0.9, y: 50 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 50 }}
-              className="fixed inset-4 z-50 flex items-center justify-center"
+              className="fixed inset-4 z-[102] flex items-center justify-center"
             >
               <div className="bg-card rounded-3xl shadow-2xl max-w-lg w-full p-6 border-4 border-destructive">
                 {/* Header */}
@@ -91,6 +114,7 @@ export default function EmergencyButton() {
                     <div className="w-12 h-12 rounded-full bg-destructive flex items-center justify-center">
                       <AlertTriangle className="w-6 h-6 text-destructive-foreground" />
                     </div>
+                    <Siren className={`h-6 w-6 text-destructive ${alarmActive ? "animate-pulse" : ""}`} />
                     <h2 className="text-2xl font-display font-bold text-destructive">
                       {t("emergency.title")}
                     </h2>
@@ -132,6 +156,7 @@ export default function EmergencyButton() {
                 >
                   {t("emergency.close")}
                 </Button>
+                {alarmActive && <Button variant="destructive" size="lg" className="mt-3 w-full gap-2" onClick={() => setAlarmActive(false)}><Siren className="h-5 w-5" />Stop siren — caretaker arrived</Button>}
               </div>
             </motion.div>
           </>

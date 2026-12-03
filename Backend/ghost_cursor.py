@@ -11,7 +11,9 @@ import mediapipe as mp
 import pyautogui
 
 pyautogui.PAUSE = 0
-pyautogui.FAILSAFE = True
+# The nose pointer may intentionally reach the screen corners; do not abort a
+# click when the native cursor is near (0, 0).
+pyautogui.FAILSAFE = False
 
 LEFT_EYE = [33, 160, 158, 133, 153, 144]
 RIGHT_EYE = [362, 385, 387, 263, 373, 380]
@@ -35,8 +37,12 @@ def run():
     neutral = None
     smooth_x, smooth_y = width / 2, height / 2
     closed_since = None
-    click_armed = True
-    with mp.solutions.face_mesh.FaceMesh(max_num_faces=1, refine_landmarks=True, min_detection_confidence=.6, min_tracking_confidence=.6) as mesh:
+    open_ears = []
+    blink_threshold = 0.21
+    closed_frames = 0
+    open_frames = 0
+    try:
+      with mp.solutions.face_mesh.FaceMesh(max_num_faces=1, refine_landmarks=True, min_detection_confidence=.6, min_tracking_confidence=.6) as mesh:
         while True:
             ok, frame = camera.read()
             if not ok: continue
@@ -55,22 +61,47 @@ def run():
                 smooth_y += (target_y - smooth_y) * .22
                 pyautogui.moveTo(int(smooth_x), int(smooth_y), _pause=False)
 
-                blink = (ear(points, LEFT_EYE) + ear(points, RIGHT_EYE)) / 2 < .21
-                if blink and closed_since is None: closed_since = time.monotonic()
-                if not blink and closed_since is not None:
+                current_ear = (ear(points, LEFT_EYE) + ear(points, RIGHT_EYE)) / 2
+                if len(open_ears) < 45 and closed_since is None:
+                    open_ears.append(current_ear)
+                    blink_threshold = max(.12, min(.34, sorted(open_ears)[len(open_ears) // 4] * .82))
+                is_closed = current_ear < blink_threshold
+                if is_closed:
+                    closed_frames += 1
+                    open_frames = 0
+                else:
+                    open_frames += 1
+                    closed_frames = 0
+                if closed_frames >= 1 and closed_since is None:
+                    closed_since = time.monotonic()
+                if open_frames >= 1 and closed_since is not None:
                     duration = time.monotonic() - closed_since
                     closed_since = None
-                    if .16 <= duration <= .55 and click_armed:
-                        pyautogui.click()
-                        click_armed = False
-                if not blink: click_armed = True
-                cv2.putText(frame, "Nose cursor ON | blink = click", (18, 34), cv2.FONT_HERSHEY_SIMPLEX, .7, (0, 230, 120), 2)
+                    if .12 <= duration <= 1.2:
+                        try:
+                            pyautogui.click()
+                            click_state = "BLINK CLICK"
+                        except Exception as error:
+                            click_state = f"CLICK ERROR: {type(error).__name__}"
+                    else:
+                        click_state = "blink too long"
+                else:
+                    click_state = "eyes closed" if is_closed else "eyes open"
+                cv2.putText(frame, f"Nose cursor ON | {click_state} | EAR {current_ear:.2f} / {blink_threshold:.2f}", (18, 34), cv2.FONT_HERSHEY_SIMPLEX, .58, (0, 230, 120), 2)
             else:
                 cv2.putText(frame, "Move into camera frame", (18, 34), cv2.FONT_HERSHEY_SIMPLEX, .7, (0, 180, 255), 2)
             cv2.imshow("GhostCursor - ESC to stop | C to recalibrate", frame)
             key = cv2.waitKey(1) & 0xFF
-            if key == 27: break
-            if key in (ord("c"), ord("C")): neutral = None
-    camera.release(); cv2.destroyAllWindows()
+            if key == 27:
+                print("Stopping GhostCursor and releasing webcam...")
+                break
+            if key in (ord("c"), ord("C")):
+                neutral = None
+                open_ears.clear()
+                closed_since = None
+    finally:
+        camera.release()
+        cv2.destroyAllWindows()
+        print("Webcam released. You can now start GhostCam in the browser.")
 
 if __name__ == "__main__": run()

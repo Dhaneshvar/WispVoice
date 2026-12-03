@@ -6,6 +6,7 @@ import {
   Upload,
   FolderOpen,
   Volume2,
+  VolumeX,
   Trash2,
   Clock,
   Sparkles,
@@ -18,6 +19,7 @@ import WordPill from "@/components/solution/WordPill";
 import { parseOBZFile } from "@/lib/obzParser";
 import { Progress } from "@/components/ui/progress";
 import GhostCamPreview from "@/components/solution/GhostCamPreview";
+import ActionFeedback from "@/components/solution/ActionFeedback";
 import SketchSpellPanel from "@/components/solution/SketchSpellPanel";
 
 interface BoardTabProps {
@@ -65,6 +67,7 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
   const { t, i18n } = useTranslation();
   const [boards, setBoards] = useState<Board[]>([sampleBoard, sampleBoard2]);
   const [activeBoard, setActiveBoard] = useState<Board>(sampleBoard);
+  const [speakerMuted, setSpeakerMuted] = useState(() => localStorage.getItem("wispvoice.speakerMuted") === "true");
   const [selectedWords, setSelectedWords] = useState<Word[]>([]);
   const [suggestions, setSuggestions] = useState<AISuggestion[]>([]);
   const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
@@ -203,6 +206,13 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
     setSuggestions([]);
   };
 
+  const handleDeleteBoard = (boardId: string) => {
+    if (boards.length <= 1) return;
+    const remaining = boards.filter((board) => board.id !== boardId);
+    setBoards(remaining);
+    if (activeBoard.id === boardId) setActiveBoard(remaining[0]);
+  };
+
   const handleUseSuggestion = (suggestion: AISuggestion) => {
     speakText(suggestion.text);
     saveSentence(suggestion.text);
@@ -227,6 +237,7 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
   };
 
   const handleSpeak = () => {
+    if (speakerMuted) return;
     const text = selectedWords.map(w => w.text).join(" ");
     if (text) {
       speakText(text);
@@ -305,7 +316,7 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
   return (
     <div className="h-[calc(100vh-4rem)] flex flex-col lg:flex-row gap-3 p-3">
       {/* Left Panel: Board Selector - Compact */}
-      <div style={{ width: leftWidth }} className="w-full lg:shrink-0 bg-card rounded-xl border border-border p-2 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto custom-scrollbar">
+      <div style={{ width: `clamp(96px, ${leftWidth}px, 22vw)`, maxWidth: typeof window !== "undefined" && window.innerWidth >= 1024 ? "22vw" : undefined }} className="w-full lg:shrink-0 bg-card rounded-xl border border-border p-2 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto custom-scrollbar">
         {/* Upload Section */}
         <div className="shrink-0">
           <input
@@ -360,7 +371,8 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
             >
               <FolderOpen className="w-4 h-4 text-primary mb-1" />
               <p className="text-xs font-medium truncate">{board.name}</p>
-              <p className="text-[10px] text-muted-foreground">{board.symbols.length} {t("board.symbols")}</p>
+              <div className="mt-1 grid grid-cols-4 gap-0.5 rounded-md bg-background/70 p-1">{board.symbols.slice(0, 4).map((symbol) => <span key={symbol.id} className="flex h-5 items-center justify-center overflow-hidden rounded text-[9px]" style={{ backgroundColor: symbol.backgroundColor || "#e2e8f0" }}>{symbol.imageUrl ? <img src={symbol.imageUrl} alt="" className="h-full w-full object-contain" /> : symbol.label.slice(0, 2)}</span>)}</div>
+              <div className="flex items-center justify-between gap-1"><p className="text-[10px] text-muted-foreground">{board.symbols.length} {t("board.symbols")}</p><span role="button" tabIndex={0} onClick={(event) => { event.stopPropagation(); handleDeleteBoard(board.id); }} className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="Delete board"><Trash2 className="h-3 w-3" /></span></div>
             </button>
           ))}
         </div>
@@ -427,9 +439,10 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
                 onClick={handleSpeak}
                 disabled={selectedWords.length === 0}
               >
-                <Volume2 className="w-5 h-5" />
+                {speakerMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
                 {t("board.speak")}
               </Button>
+              <Button variant="outline" size="icon" title={speakerMuted ? "Unmute speaker" : "Mute speaker"} onClick={() => { const value = !speakerMuted; setSpeakerMuted(value); localStorage.setItem("wispvoice.speakerMuted", String(value)); if (value) window.speechSynthesis?.cancel(); }} className="h-10 w-10 text-primary">{speakerMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}</Button>
             </div>
           </div>
 
@@ -458,12 +471,13 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
           )}
         </div>
         <GhostCamPreview />
+        <ActionFeedback />
       </div>
 
       <div onPointerDown={() => startResize("right")} title="Drag to resize SketchSpell tools" className="hidden lg:block w-2 shrink-0 cursor-col-resize rounded-full bg-border/40 hover:bg-primary/60 transition-colors" />
 
       {/* Right Panel: SketchSpell and History */}
-      <div style={{ width: rightWidth }} className="w-full lg:shrink-0 flex flex-col gap-3 min-h-0">
+      <div style={{ width: `clamp(240px, ${rightWidth}px, 34vw)`, maxWidth: typeof window !== "undefined" && window.innerWidth >= 1024 ? "34vw" : undefined }} className="w-full lg:shrink-0 flex flex-col gap-3 min-h-0">
         <SketchSpellPanel />
         <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2"><span className="text-sm font-semibold">Workspace tools</span><Button variant="outline" size="sm" onClick={() => setShowHistory(value => !value)} className="gap-2"><Clock className="h-4 w-4" />{showHistory ? "Hide history" : "History"}</Button></div>
         {showHistory && <div className="bg-card rounded-xl border border-border flex-1 min-h-0 flex flex-col">

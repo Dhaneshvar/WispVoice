@@ -24,6 +24,8 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
   const [volume, setVolume] = useState(1);
   const [fontSize, setFontSize] = useState(18);
   const [highContrast, setHighContrast] = useState(false);
+  const [cursorSensitivity, setCursorSensitivity] = useState(() => Number(localStorage.getItem("wispvoice.cursorSensitivity") || "1.6"));
+  const [nosePointerEnabled, setNosePointerEnabled] = useState(() => localStorage.getItem("wispvoice.nosePointer") !== "false");
 
   const changeLanguage = (langCode: string) => {
     i18n.changeLanguage(langCode);
@@ -101,6 +103,11 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
             </div>
           </div>
 
+          <div className="flex items-center justify-between rounded-xl border border-border p-3">
+            <div><p className="font-medium">Nose pointer</p><p className="text-xs text-muted-foreground">Pause face cursor while keeping camera preview.</p></div>
+            <button onClick={() => { const value = !nosePointerEnabled; setNosePointerEnabled(value); localStorage.setItem("wispvoice.nosePointer", String(value)); window.dispatchEvent(new CustomEvent("wispvoice-pointer", { detail: value })); }} className={`h-7 w-12 rounded-full transition-colors ${nosePointerEnabled ? "bg-primary" : "bg-muted"}`} aria-label="Toggle nose pointer"><span className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${nosePointerEnabled ? "translate-x-6" : "translate-x-1"}`} /></button>
+          </div>
+
           {/* Voice Settings */}
           <div>
             <div className="flex items-center gap-2 mb-3">
@@ -167,6 +174,13 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
               onChange={(e) => setFontSize(parseInt(e.target.value))}
               className="w-full accent-primary"
             />
+          </div>
+
+          {/* High Contrast */}
+          <div>
+            <div className="flex items-center justify-between mb-3"><span className="font-medium">GhostCam cursor sensitivity</span><span className="text-sm text-muted-foreground">{cursorSensitivity.toFixed(1)}x</span></div>
+            <input type="range" min="0.6" max="3" step="0.1" value={cursorSensitivity} onChange={(e) => { const value = Number(e.target.value); setCursorSensitivity(value); localStorage.setItem("wispvoice.cursorSensitivity", String(value)); window.dispatchEvent(new CustomEvent("wispvoice-sensitivity", { detail: value })); }} className="w-full accent-primary" />
+            <p className="mt-1 text-xs text-muted-foreground">Higher values make it easier to reach side panels.</p>
           </div>
 
           {/* High Contrast */}
