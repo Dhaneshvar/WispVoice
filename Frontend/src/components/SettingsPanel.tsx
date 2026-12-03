@@ -10,7 +10,9 @@ import {
   Volume2,
   Type,
   Contrast,
-  Check
+  Check,
+  Info,
+  ExternalLink
 } from "lucide-react";
 
 interface SettingsPanelProps {
@@ -202,6 +204,35 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                   }`}
                 />
               </button>
+            </div>
+          </div>
+
+          {/* About and license */}
+          <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Info className="w-5 h-5 text-primary" />
+              <span className="font-medium">About WispVoice</span>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Communicate your way with AAC boards, drawing, voice, and optional hands-free control.
+            </p>
+            <div className="flex flex-wrap gap-3 text-sm">
+              <a
+                href="/LICENSE.txt"
+                target="_blank"
+                rel="noreferrer"
+                className="text-primary hover:underline"
+              >
+                MIT License
+              </a>
+              <a
+                href="https://github.com/Dhaneshvar/WispVoice"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-primary hover:underline"
+              >
+                Source on GitHub <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
         </div>

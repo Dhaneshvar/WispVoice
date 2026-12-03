@@ -18,6 +18,16 @@ WispVoice is an accessibility-first AAC application that combines Open Board For
 - Persistent emergency siren and caregiver WhatsApp notifications through Twilio.
 - Light mode and neon Halloween night mode.
 
+## Repository layout
+
+WispVoice follows a two-application “Skeleton Crew” layout:
+
+- `Frontend/` — the public React/Vite/TypeScript accessibility workspace.
+- `Backend/` — the Flask/Python AI, drawing, Twilio, and optional native GhostCursor service.
+- `.kiro/` — committed Kiro steering, product specifications, and implementation hook guidance.
+
+The project is released under the MIT License. See [`LICENSE`](LICENSE), or open **Settings → About WispVoice** in the application to view the public license and source repository.
+
 ## User flow
 
 1. Open WispVoice and enter GhostCam onboarding.
