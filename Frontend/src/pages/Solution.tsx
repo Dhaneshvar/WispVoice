@@ -9,7 +9,6 @@ import {
   Ghost,
   BookOpen,
   Wand2,
-  Volume2,
   Share2,
   Moon,
   Sun,
@@ -51,16 +50,13 @@ export default function Solution() {
     <div className="min-h-screen bg-background flex flex-col">
       {/* ── Top Navigation ──────────────────────────────── */}
       <header className="h-14 border-b border-border bg-card/95 backdrop-blur-md flex items-center px-3 gap-3 shrink-0 relative z-20">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 shrink-0">
-          <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-primary to-emerald-400 flex items-center justify-center shadow-glow">
-            <Volume2 className="w-4 h-4 text-black" />
-            {/* Halloween pulse ring */}
-            <span className="absolute inset-0 rounded-xl bg-cyan-400/30 dark:animate-ping opacity-0 dark:opacity-60" />
-          </div>
-          <span className="font-display font-bold text-base text-foreground hidden sm:block tracking-tight">
-            {t("app.name")}
-          </span>
+        {/* Logo — horizontal wordmark only */}
+        <Link to="/" className="flex items-center shrink-0">
+          <img
+            src={halloweenMode ? "/wispvoice_logo_horizontal_dark.svg" : "/wispvoice_logo_horizontal_light.svg"}
+            alt="WispVoice"
+            className="h-12 w-auto"
+          />
         </Link>
 
         {/* ── Tab Navigation — pill style with neon active ── */}
@@ -105,8 +101,7 @@ export default function Solution() {
         {/* ── Right: controls ───────────────────────────── */}
         <div className="flex items-center gap-1.5 shrink-0">
           {/* Tone mode — only on larger screens */}
-          <div className="hidden items-center gap-2 rounded-xl border border-border bg-muted/50 px-2.5 py-1.5 sm:flex">
-            <Zap className="w-3 h-3 text-yellow-400 dark:text-yellow-300 shrink-0" />
+          <div className="hidden items-center gap-1 rounded-xl border border-border bg-muted/50 px-2 py-1 sm:flex">
             <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap">Tone</span>
             <ToneModeSelector value={toneMode} onChange={setToneMode} />
           </div>

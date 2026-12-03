@@ -436,6 +436,12 @@
 }
 .landing-page { position: relative; isolation: isolate; transition: background-color .4s ease, color .4s ease; }
 .landing-page .tech-ribbon { background: rgba(255,255,255,.72); }
+
+/* ─── Landing logo light/dark switching ─────────────────── */
+.landing-night-hidden { display: inline-block; }
+.landing-night-logo   { display: none; }
+.landing-night .landing-night-hidden { display: none  !important; }
+.landing-night .landing-night-logo   { display: inline-block !important; }
 .landing-night { background: #090611 !important; color: #f8f3ff !important; }
 .landing-night nav, .landing-night footer { background: rgba(9,6,17,.82) !important; border-color: rgba(236,72,153,.25) !important; }
 .landing-night .bg-white, .landing-night .bg-\[\#fbfaf7\] { background: #120d1e !important; }
