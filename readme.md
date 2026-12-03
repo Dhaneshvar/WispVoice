@@ -195,6 +195,17 @@ Use the backend for AI, drawing, and Twilio requests. Use `ghost_cursor.py` only
 - Browser Speech Synthesis API.
 - PWA service worker.
 
+## How We Used Kiro
+
+| Kiro Feature | How We Used It | Why It Mattered |
+| :--- | :--- | :--- |
+| **Vibe-Coding** | We used natural-language sessions to shape WispVoice’s GhostCam, Spellboard, SketchSpell, emergency, and contextual-suggestion flows. Kiro helped turn the accessibility requirements into working React, TypeScript, Python, and Flask modules. | We could iterate quickly on a complex multimodal product without losing the human-centered design goal. |
+| **Agent Hooks** | We used reusable implementation patterns for camera lifecycle, face tracking, blink states, board selection, drawing analysis, speech output, and emergency actions. | Repeated interaction logic stayed consistent across browser and native cursor flows, reducing manual wiring and regression risk. |
+| **Spec-Driven Development** | We described the onboarding sequence, Open Board Format workflow, nose-pointer behavior, blink confirmation, SketchSpell flow, contextual next-word behavior, and caregiver alert requirements before implementing them. | Clear specs helped us keep the solution focused on hands-free communication rather than isolated demos. |
+| **Steering Docs** | We documented the technology stack, environment variables, camera ownership rules, AI provider options, native cursor setup, Twilio configuration, privacy boundaries, and demo instructions in the project README. | The team could understand how to run, test, and demonstrate the system without exposing credentials or mixing browser and native camera responsibilities. |
+| **MCP / Documentation Context** | We researched MediaPipe face landmarks, blink detection, PyAutoGUI cursor control, AAC prediction patterns, and Open Board Format examples while making implementation decisions. | Using documentation and reference implementations helped us choose practical landmark indices, debounce behavior, board search patterns, and offline contextual fallbacks. |
+| **Iterative UI Refinement** | We used repeated visual feedback to refine the responsive three-pane workspace, draggable GhostCam, neon Halloween mode, board previews, SketchSpell canvas, live tracking markers, speaker controls, and emergency siren. | Accessibility features became visible and demonstrable instead of remaining hidden behind backend code. |
+
 ## Privacy and safety
 
 - Do not commit `.env` or API credentials.
