@@ -54,11 +54,67 @@ def complete_text(words, tone="neutral"):
         return {"success": False, "error": str(exc)}
 
 def identify_drawing(image_data):
-    # Vision support is provider-specific; keep a safe local fallback until a vision model is configured.
+    """Identify what is drawn in the image.
+
+    Azure and OpenAI-compatible providers that support vision (e.g. gpt-4o,
+    gpt-4-turbo) accept base64 image_url content parts.  Gemini uses a
+    separate inlineData part.  Falls back gracefully if the deployment does
+    not support vision.
+    """
     try:
         if PROVIDER == "gemini":
-            text = _call("Identify the drawing in this image in one or two simple words.", "Return only one or two words.")
-            return {"success": True, "result": json.dumps([{"label": text.strip(), "confidence": 0.75}])}
-        return {"success": True, "result": json.dumps([{"label": "drawing", "confidence": 0.5}])}
+            key = os.environ["GEMINI_API_KEY"]
+            model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            # Strip the data-URI prefix if present
+            img_b64 = image_data.split(",", 1)[-1] if "," in image_data else image_data
+            body = {
+                "system_instruction": {"parts": [{"text": "You are an image recognition assistant. Return only 1-3 plain English words identifying what is drawn. No punctuation, no explanation."}]},
+                "contents": [{"parts": [
+                    {"text": "What is drawn in this image? Reply with 1-3 words only."},
+                    {"inline_data": {"mime_type": "image/png", "data": img_b64}},
+                ]}],
+            }
+            response = requests.post(url, json=body, timeout=30)
+            response.raise_for_status()
+            label = response.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            return {"success": True, "result": json.dumps([{"label": label, "confidence": 0.85}])}
+
+        # Azure OpenAI or OpenAI-compatible with vision support
+        if PROVIDER == "azure":
+            endpoint = os.environ["AZURE_OPENAI_ENDPOINT"].rstrip("/")
+            deployment = os.environ["AZURE_OPENAI_DEPLOYMENT"]
+            version = os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21")
+            url = f"{endpoint}/openai/deployments/{deployment}/chat/completions?api-version={version}"
+            headers = {"api-key": os.environ["AZURE_OPENAI_API_KEY"], "Content-Type": "application/json"}
+        else:
+            url = os.getenv("OPENAI_COMPATIBLE_URL", "https://api.x.ai/v1/chat/completions")
+            headers = {"Authorization": f"Bearer {os.environ['OPENAI_COMPATIBLE_API_KEY']}", "Content-Type": "application/json"}
+
+        # Ensure image_data is a proper data URI
+        if not image_data.startswith("data:"):
+            image_data = f"data:image/png;base64,{image_data}"
+
+        body = {
+            "messages": [
+                {"role": "system", "content": "You are an image recognition assistant. Return only 1-3 plain English words identifying what is drawn. No punctuation, no explanation."},
+                {"role": "user", "content": [
+                    {"type": "text", "text": "What object or thing is drawn in this image? Reply with 1-3 words only."},
+                    {"type": "image_url", "image_url": {"url": image_data, "detail": "low"}},
+                ]},
+            ],
+            "temperature": 0.2,
+            "max_tokens": 20,
+        }
+        if PROVIDER != "azure":
+            body["model"] = os.getenv("OPENAI_COMPATIBLE_MODEL", "grok-4-fast-reasoning")
+
+        response = requests.post(url, headers=headers, json=body, timeout=30)
+        response.raise_for_status()
+        label = response.json()["choices"][0]["message"]["content"].strip()
+        # Clean up stray punctuation the model might return
+        label = label.strip(".,!?\"'").strip()
+        return {"success": True, "result": json.dumps([{"label": label, "confidence": 0.80}])}
+
     except Exception as exc:
         return {"success": False, "error": str(exc)}

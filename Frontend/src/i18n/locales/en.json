@@ -1,4 +1,4 @@
-{
+﻿{
   "app": {
     "name": "WispVoice",
     "tagline": "Communicate your way."
@@ -34,7 +34,7 @@
     "makingDifference": "Making a Difference",
     "makingDifferenceDesc": "Hear from our community of users and caregivers.",
     "readyToStart": "Ready to Start Communicating?",
-    "readyToStartDesc": "Join thousands of users who have found their voice with SpeakEasy.",
+    "readyToStartDesc": "Join thousands of users who have found their voice with WispVoice.",
     "startNow": "Start Communicating Now",
     "accessibilityCommitted": "Accessibility Committed"
   },

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useMemo } from "react";
+﻿import { useState, useCallback, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -82,6 +82,7 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
   const [showHistory, setShowHistory] = useState(false);
   const [leftWidth, setLeftWidth] = useState(140);
   const [rightWidth, setRightWidth] = useState(320);
+  const gridRef = useRef<HTMLDivElement>(null);
   const resizing = useRef<"left" | "right" | null>(null);
   const startResize = (side: "left" | "right") => { resizing.current = side; const move = (event: PointerEvent) => { if (resizing.current === "left") setLeftWidth(Math.max(96, Math.min(280, event.clientX - 12))); if (resizing.current === "right") setRightWidth(Math.max(240, Math.min(520, window.innerWidth - event.clientX - 12))); }; const end = () => { resizing.current = null; window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); }; window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); };
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -328,9 +329,12 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col lg:flex-row gap-3 p-3">
-      {/* Left Panel: Board Selector - Compact */}
-      <div style={{ width: `clamp(96px, ${leftWidth}px, 22vw)`, maxWidth: typeof window !== "undefined" && window.innerWidth >= 1024 ? "22vw" : undefined }} className="w-full lg:shrink-0 bg-card rounded-xl border border-border p-2 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto custom-scrollbar">
+    <div className="h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row gap-2 p-2">
+      {/* Left Panel: Board Selector */}
+      <div
+        style={{ width: `clamp(96px, ${leftWidth}px, 22vw)`, maxWidth: typeof window !== "undefined" && window.innerWidth >= 1024 ? "22vw" : undefined }}
+        className="w-full lg:shrink-0 bg-card rounded-2xl border border-border p-2 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto custom-scrollbar dark:border-cyan-500/25 dark:shadow-[0_0_20px_rgba(0,229,255,.05)]"
+      >
         {/* Upload Section */}
         <div className="shrink-0">
           <input
@@ -379,15 +383,29 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
             <button
               key={board.id}
               onClick={() => setActiveBoard(board)}
-              className={`shrink-0 p-2 rounded-lg border-2 transition-all text-left ${
+              className={`shrink-0 p-2 rounded-xl border-2 transition-all text-left ${
                 activeBoard.id === board.id
-                  ? "border-primary bg-primary-light"
-                  : "border-transparent bg-muted hover:border-border"
+                  ? "border-primary bg-primary-light dark:border-cyan-400 dark:bg-[hsl(185_38%_18%)] dark:shadow-[0_0_10px_rgba(0,210,235,.2)]"
+                  : "border-transparent bg-muted hover:border-border dark:hover:border-[rgba(74,222,128,.5)] dark:bg-[hsl(222_24%_17%)]"
               }`}
             >
               <FolderOpen className="w-4 h-4 text-primary mb-1" />
               <p className="text-xs font-medium truncate">{board.name}</p>
-              <div className="mt-1 grid grid-cols-4 gap-0.5 rounded-md bg-background/70 p-1">{board.symbols.slice(0, 4).map((symbol) => <span key={symbol.id} className="flex h-5 items-center justify-center overflow-hidden rounded text-[9px]" style={{ backgroundColor: symbol.backgroundColor || "#e2e8f0" }}>{symbol.imageUrl ? <img src={symbol.imageUrl} alt="" className="h-full w-full object-contain" /> : symbol.label.slice(0, 2)}</span>)}</div>
+              <div className="mt-1 grid grid-cols-4 gap-0.5 rounded-md bg-background/70 p-1">
+                {board.symbols.slice(0, 4).map((symbol) => (
+                  <span
+                    key={symbol.id}
+                    className="flex h-5 items-center justify-center overflow-hidden rounded text-[9px] font-semibold
+                      text-slate-700 dark:text-cyan-200
+                      dark:bg-[hsl(222_24%_24%)]"
+                    style={{ backgroundColor: symbol.backgroundColor || "#e2e8f0" }}
+                  >
+                    {symbol.imageUrl
+                      ? <img src={symbol.imageUrl} alt="" className="h-full w-full object-contain" />
+                      : symbol.label.slice(0, 2)}
+                  </span>
+                ))}
+              </div>
               <div className="flex items-center justify-between gap-1"><p className="text-[10px] text-muted-foreground">{board.symbols.length} {t("board.symbols")}</p><span role="button" tabIndex={0} onClick={(event) => { event.stopPropagation(); handleDeleteBoard(board.id); }} className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="Delete board"><Trash2 className="h-3 w-3" /></span></div>
             </button>
           ))}
@@ -397,34 +415,52 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
       <div onPointerDown={() => startResize("left")} title="Drag to resize board list" className="hidden lg:block w-2 shrink-0 cursor-col-resize rounded-full bg-border/40 hover:bg-primary/60 transition-colors" />
 
       {/* Center: Main Board Area */}
-      <div className="flex-1 flex flex-col gap-3 min-w-0">
+      <div className="flex-1 flex flex-col gap-2 min-w-0 min-h-0 overflow-hidden">
         {contextualSymbols.length > 0 && (
-          <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 shadow-sm">
-            <div className="mb-2 flex items-center justify-between"><div><p className="text-sm font-semibold text-primary">Suggested next words</p><p className="text-[11px] text-muted-foreground">Based on “{selectedWords.at(-1)?.text}”</p></div><span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-medium text-primary">Contextual</span></div>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-8">{contextualSymbols.map((symbol) => <button key={`context-${symbol.id}`} onClick={() => handleSymbolClick(symbol)} className="rounded-lg border border-primary/20 bg-card p-2 text-center transition hover:border-primary hover:shadow-md"><span className="block truncate text-xs font-semibold">{symbol.label}</span><span className="mt-1 block text-[10px] text-muted-foreground">Add next</span></button>)}</div>
+          <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 shadow-sm dark:border-cyan-500/30 dark:bg-cyan-950/20 dark:shadow-[0_0_16px_rgba(0,229,255,.07)]">
+            <div className="mb-2 flex items-center justify-between"><div><p className="text-sm font-semibold text-primary dark:text-cyan-300">Suggested next words</p><p className="text-[11px] text-muted-foreground">Based on “{selectedWords.at(-1)?.text}”</p></div><span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-medium text-primary dark:bg-cyan-950/60 dark:text-cyan-300">Contextual</span></div>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-8">{contextualSymbols.map((symbol) => <button key={`context-${symbol.id}`} onClick={() => handleSymbolClick(symbol)} className="rounded-lg border border-primary/20 bg-card p-2 text-center transition hover:border-primary hover:shadow-md dark:border-cyan-500/25 dark:hover:border-cyan-400 dark:hover:shadow-[0_0_12px_rgba(0,229,255,.2)]"><span className="block truncate text-xs font-semibold">{symbol.label}</span><span className="mt-1 block text-[10px] text-muted-foreground">Add next</span></button>)}</div>
           </div>
         )}
-        {/* SYMBOL GRID - NOW FIRST AND PROMINENT */}
-        <div className="flex-1 bg-card rounded-xl border-2 border-primary/20 p-4 overflow-auto custom-scrollbar shadow-lg">
-          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">
-            {activeBoard.symbols.map((symbol) => (
-              <SymbolButton
-                key={symbol.id}
-                symbol={{
-                  ...symbol,
-                  label: translateLabel(symbol.label)
-                }}
-                onClick={() => handleSymbolClick(symbol)}
-              />
-            ))}
+        {/* SYMBOL GRID - Scrollable with arrow buttons */}
+        <div className="relative flex-1 min-h-0 bg-card rounded-2xl border-2 border-primary/20 shadow-lg flex flex-col overflow-hidden dark:border-cyan-500/25 dark:shadow-[0_0_24px_rgba(0,229,255,.07)]">
+          {/* Scroll up arrow */}
+          <button
+            onClick={() => { gridRef.current?.scrollBy({ top: -160, behavior: "smooth" }); }}
+            className="absolute top-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-card border border-border shadow hover:bg-muted transition-colors dark:border-cyan-500/40 dark:hover:border-cyan-400 dark:hover:shadow-[0_0_10px_rgba(0,229,255,.3)]"
+            aria-label="Scroll symbols up"
+          >
+            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+          </button>
+          {/* Scroll down arrow */}
+          <button
+            onClick={() => { gridRef.current?.scrollBy({ top: 160, behavior: "smooth" }); }}
+            className="absolute bottom-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-card border border-border shadow hover:bg-muted transition-colors dark:border-cyan-500/40 dark:hover:border-cyan-400 dark:hover:shadow-[0_0_10px_rgba(0,229,255,.3)]"
+            aria-label="Scroll symbols down"
+          >
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          </button>
+          <div ref={gridRef} className="flex-1 overflow-y-auto overflow-x-hidden p-4 pr-12 custom-scrollbar">
+            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">
+              {activeBoard.symbols.map((symbol) => (
+                <SymbolButton
+                  key={symbol.id}
+                  symbol={{
+                    ...symbol,
+                    label: translateLabel(symbol.label)
+                  }}
+                  onClick={() => handleSymbolClick(symbol)}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Compact Sentence Builder */}
-        <div className="bg-card rounded-xl border border-border p-3">
+        <div className="bg-card rounded-2xl border border-border p-3 dark:border-emerald-500/25 dark:shadow-[0_0_16px_rgba(74,222,128,.06)]">
           <div className="flex items-center gap-3">
             {/* Word Pills Area */}
-            <div className="flex-1 min-h-[48px] flex flex-wrap gap-1.5 items-center p-2 bg-muted rounded-lg">
+            <div className="flex-1 min-h-[48px] flex flex-wrap gap-1.5 items-center p-2 bg-muted rounded-xl dark:bg-[hsl(222_24%_18%)]">
               <AnimatePresence mode="popLayout">
                 {selectedWords.length === 0 ? (
                   <span className="text-sm text-muted-foreground">{t("board.clickSymbols")}</span>
@@ -483,7 +519,7 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
                   <button
                     key={k}
                     onClick={() => handleUseSuggestion(suggestion)}
-                    className="shrink-0 px-3 py-1.5 text-sm suggestion-card rounded-full hover:border-primary transition-colors border"
+                    className="shrink-0 px-3 py-1.5 text-sm suggestion-card rounded-full hover:border-primary transition-colors border dark:border-cyan-500/40 dark:bg-cyan-950/30 dark:text-cyan-100 dark:hover:border-cyan-400 dark:hover:shadow-[0_0_10px_rgba(0,229,255,.2)]"
                   >
                     {suggestion.text}
                   </button>
@@ -499,9 +535,9 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
       <div onPointerDown={() => startResize("right")} title="Drag to resize SketchSpell tools" className="hidden lg:block w-2 shrink-0 cursor-col-resize rounded-full bg-border/40 hover:bg-primary/60 transition-colors" />
 
       {/* Right Panel: SketchSpell and History */}
-      <div style={{ width: `clamp(240px, ${rightWidth}px, 34vw)`, maxWidth: typeof window !== "undefined" && window.innerWidth >= 1024 ? "34vw" : undefined }} className="w-full lg:shrink-0 flex flex-col gap-3 min-h-0">
+      <div style={{ width: `clamp(240px, ${rightWidth}px, 34vw)`, maxWidth: typeof window !== "undefined" && window.innerWidth >= 1024 ? "34vw" : undefined }} className="w-full lg:shrink-0 flex flex-col gap-2 min-h-0">
         <SketchSpellPanel />
-        <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2"><span className="text-sm font-semibold">Workspace tools</span><Button variant="outline" size="sm" onClick={() => setShowHistory(value => !value)} className="gap-2"><Clock className="h-4 w-4" />{showHistory ? "Hide history" : "History"}</Button></div>
+        <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2 dark:border-emerald-500/25"><span className="text-sm font-semibold">Workspace tools</span><Button variant="outline" size="sm" onClick={() => setShowHistory(value => !value)} className="gap-2"><Clock className="h-4 w-4" />{showHistory ? "Hide history" : "History"}</Button></div>
         {showHistory && <div className="bg-card rounded-xl border border-border flex-1 min-h-0 flex flex-col">
         <div className="p-3 border-b border-border flex items-center gap-2">
           <Clock className="w-5 h-5 text-muted-foreground" />

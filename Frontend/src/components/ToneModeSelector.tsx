@@ -30,14 +30,16 @@ export default function ToneModeSelector({ value, onChange }: ToneModeSelectorPr
   
   const selectedOption = toneOptions.find(o => o.value === value);
   const Icon = selectedOption?.icon || Heart;
+  // Mirror the html-level dark class so Radix portal inherits Tailwind dark variants
+  const isDark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
 
   return (
     <Select value={value} onValueChange={(v) => onChange(v as ToneMode)}>
-      <SelectTrigger className="w-[140px] gap-2">
-        <Icon className="w-4 h-4 shrink-0" />
+      <SelectTrigger className="w-[140px] gap-2 h-8 text-xs dark:bg-transparent dark:border-transparent dark:text-foreground dark:hover:bg-muted/40">
+        <Icon className="w-3.5 h-3.5 shrink-0" />
         <SelectValue placeholder={t('tone.select')} />
       </SelectTrigger>
-      <SelectContent className="bg-popover z-50">
+      <SelectContent className={isDark ? "dark" : ""}>
         {toneOptions.map((option) => (
           <SelectItem key={option.value} value={option.value}>
             <div className="flex items-center gap-2">

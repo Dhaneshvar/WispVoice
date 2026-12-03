@@ -16,7 +16,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-muted hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         // AAC Specific Variants
-        speak: "bg-secondary text-secondary-foreground shadow-speak hover:opacity-90 active:shadow-md font-semibold",
+        speak: "bg-secondary text-secondary-foreground shadow-speak hover:opacity-90 active:shadow-md font-semibold dark:shadow-[0_0_20px_rgba(74,222,128,.5)] dark:hover:shadow-[0_0_28px_rgba(74,222,128,.7)]",
         hero: "bg-primary text-primary-foreground shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 font-semibold",
         accent: "bg-accent text-accent-foreground hover:bg-accent/90 shadow-md",
         symbol: "bg-card text-foreground border-2 border-transparent hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 flex-col h-auto p-3",

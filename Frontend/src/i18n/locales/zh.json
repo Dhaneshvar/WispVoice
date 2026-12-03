@@ -1,6 +1,6 @@
-{
+﻿{
   "app": {
-    "name": "SpeakEasy",
+    "name": "WispVoice",
     "tagline": "为每个人赋能沟通"
   },
   "nav": {
@@ -34,7 +34,7 @@
     "makingDifference": "创造改变",
     "makingDifferenceDesc": "听听我们用户和看护者社区的声音。",
     "readyToStart": "准备好开始沟通了吗？",
-    "readyToStartDesc": "加入成千上万已经用SpeakEasy找到声音的用户。",
+    "readyToStartDesc": "加入成千上万已经用WispVoice找到声音的用户。",
     "startNow": "立即开始沟通",
     "accessibilityCommitted": "致力于无障碍"
   },

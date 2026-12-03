@@ -1,6 +1,6 @@
-{
+﻿{
   "app": {
-    "name": "SpeakEasy",
+    "name": "WispVoice",
     "tagline": "सभी के लिए संचार को सशक्त बनाना"
   },
   "nav": {
@@ -34,7 +34,7 @@
     "makingDifference": "फर्क लाना",
     "makingDifferenceDesc": "हमारे उपयोगकर्ताओं और देखभालकर्ताओं के समुदाय से सुनें।",
     "readyToStart": "संवाद शुरू करने के लिए तैयार?",
-    "readyToStartDesc": "हजारों उपयोगकर्ताओं से जुड़ें जिन्होंने SpeakEasy के साथ अपनी आवाज़ पाई है।",
+    "readyToStartDesc": "हजारों उपयोगकर्ताओं से जुड़ें जिन्होंने WispVoice के साथ अपनी आवाज़ पाई है।",
     "startNow": "अभी संवाद शुरू करें",
     "accessibilityCommitted": "पहुंच के लिए प्रतिबद्ध"
   },

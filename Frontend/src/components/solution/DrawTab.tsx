@@ -199,10 +199,16 @@ export default function DrawTab({ toneMode }: DrawTabProps) {
       })
 
       const data = await response.json();
-      console.log("data",data);
-      const content = data['result'];
-      console.log("Content", content);
-      setPredictions([...predictions, { label: content, confidence: 0.9,} ])
+      console.log("data", data);
+      // result is a JSON string like: [{"label":"rock","confidence":0.8}]
+      let label = "drawing";
+      try {
+        const parsed = JSON.parse(data.result);
+        label = (Array.isArray(parsed) ? parsed[0]?.label : parsed?.label) || "drawing";
+      } catch {
+        label = String(data.result || "drawing").trim() || "drawing";
+      }
+      setPredictions([...predictions, { label, confidence: 0.9 }]);
       
       // // Parse JSON from response
       // const jsonMatch = content.match(/\{[\s\S]*"predictions"[\s\S]*\}/);

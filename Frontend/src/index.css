@@ -98,57 +98,88 @@
     --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
   }
 
+  /* ═══════════════════════════════════════════════
+     HALLOWEEN × MEDICAL NEON DARK THEME
+     Palette: deep void bg · neon green (medical) ·
+     electric cyan (Kiro) · fuchsia/purple (Halloween)
+     ═══════════════════════════════════════════════ */
   .dark {
-    --background: 260 35% 5%;
-    --foreground: 210 20% 95%;
+    /* ── Backgrounds ───────────────────────────────
+       bg: deep space navy, not pure black so cards
+       read against it. Card sits 8-10% above bg.    */
+    --background: 222 32% 7%;
+    --foreground: 210 25% 92%;
 
-    --card: 260 30% 10%;
-    --card-foreground: 210 20% 95%;
+    /* Cards are clearly lighter than background */
+    --card: 222 28% 14%;
+    --card-foreground: 210 25% 92%;
 
-    --popover: 260 30% 10%;
-    --popover-foreground: 210 20% 95%;
+    --popover: 222 28% 16%;
+    --popover-foreground: 210 25% 92%;
 
-    --primary: 286 100% 68%;
-    --primary-foreground: 210 25% 8%;
-    --primary-light: 214 50% 25%;
-    --primary-dark: 214 75% 70%;
+    /* Primary — electric cyan (Kiro brand) */
+    --primary: 185 90% 50%;
+    --primary-foreground: 222 32% 7%;
+    --primary-light: 185 50% 20%;
+    --primary-dark: 185 90% 38%;
 
-    --secondary: 145 100% 55%;
-    --secondary-foreground: 210 25% 8%;
+    /* Secondary — neon green (medical) */
+    --secondary: 142 80% 48%;
+    --secondary-foreground: 222 32% 7%;
+    --secondary-light: 142 40% 16%;
+    --secondary-dark: 142 80% 36%;
 
-    --accent: 322 100% 65%;
-    --accent-foreground: 210 25% 8%;
+    /* Accent — Halloween fuchsia */
+    --accent: 288 85% 65%;
+    --accent-foreground: 222 32% 7%;
+    --accent-light: 288 40% 20%;
 
-    --muted: 260 25% 16%;
-    --muted-foreground: 210 15% 60%;
+    /* Muted — clearly visible surface, not invisible */
+    --muted: 222 24% 20%;
+    --muted-foreground: 215 20% 68%;
 
-    --destructive: 0 65% 50%;
+    /* Destructive */
+    --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 145 75% 35%;
-    --input: 210 20% 18%;
-    --ring: 286 100% 68%;
+    /* Borders — subtle neon green tint */
+    --border: 142 55% 28%;
+    --input: 222 24% 18%;
+    --ring: 185 90% 50%;
 
-    --sidebar-background: 210 25% 10%;
-    --sidebar-foreground: 210 20% 90%;
-    --sidebar-primary: 214 75% 60%;
-    --sidebar-primary-foreground: 210 25% 8%;
-    --sidebar-accent: 145 40% 20%;
-    --sidebar-accent-foreground: 145 52% 70%;
-    --sidebar-border: 210 20% 18%;
-    --sidebar-ring: 214 75% 60%;
+    /* Sidebar */
+    --sidebar-background: 222 28% 11%;
+    --sidebar-foreground: 210 25% 88%;
+    --sidebar-primary: 185 90% 50%;
+    --sidebar-primary-foreground: 222 32% 7%;
+    --sidebar-accent: 142 40% 16%;
+    --sidebar-accent-foreground: 142 80% 65%;
+    --sidebar-border: 222 24% 18%;
+    --sidebar-ring: 185 90% 50%;
 
-    --speak-button: 145 52% 50%;
-    --speak-button-hover: 145 52% 55%;
-    --word-noun: 214 50% 25%;
-    --word-verb: 145 40% 22%;
-    --word-adjective: 30 60% 25%;
-    --word-other: 270 40% 25%;
-    --suggestion-bg: 214 40% 15%;
-    --suggestion-border: 214 40% 30%;
-    --history-bg: 210 25% 10%;
-    --canvas-bg: 210 20% 12%;
-    --camera-overlay: 214 50% 80%;
+    /* Word-type tile backgrounds — MUST be visible (20-25% lightness) */
+    --speak-button: 142 80% 44%;
+    --speak-button-hover: 142 80% 50%;
+    --word-noun:      185 45% 20%;
+    --word-verb:      142 38% 20%;
+    --word-adjective: 288 35% 24%;
+    --word-other:     32 45% 22%;
+    --suggestion-bg:  185 35% 16%;
+    --suggestion-border: 185 60% 32%;
+    --history-bg: 222 28% 14%;
+    --canvas-bg: 0 0% 98%;
+    --camera-overlay: 185 80% 70%;
+
+    /* Neon glow helpers */
+    --glow-cyan:   0 0 16px rgba(0,210,235,.5), 0 0 36px rgba(0,210,235,.18);
+    --glow-green:  0 0 14px rgba(74,222,128,.5), 0 0 30px rgba(74,222,128,.2);
+    --glow-purple: 0 0 16px rgba(192,38,211,.5), 0 0 36px rgba(192,38,211,.18);
+    --glow-red:    0 0 16px rgba(239,68,68,.5), 0 0 32px rgba(239,68,68,.18);
+
+    --gradient-hero:  linear-gradient(135deg, hsl(185 90% 50%) 0%, hsl(288 85% 65%) 50%, hsl(142 80% 48%) 100%);
+    --gradient-speak: linear-gradient(135deg, hsl(142 80% 44%) 0%, hsl(185 90% 38%) 100%);
+    --shadow-speak: 0 4px 20px rgba(74,222,128,.45);
+    --shadow-glow:  0 0 22px rgba(0,210,235,.4);
   }
 }
 
@@ -264,8 +295,8 @@
 
   /* Scrollbar styling */
   .custom-scrollbar::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
   }
 
   .custom-scrollbar::-webkit-scrollbar-track {
@@ -273,11 +304,23 @@
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-border rounded-full;
+    background: rgba(74,222,128,.35);
+    border-radius: 999px;
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/50;
+    background: rgba(74,222,128,.65);
+  }
+
+  /* Neon glow helpers (applied in dark only) */
+  .dark .neon-cyan  { box-shadow: 0 0 18px rgba(0,229,255,.5), 0 0 40px rgba(0,229,255,.18); }
+  .dark .neon-green { box-shadow: 0 0 16px rgba(74,222,128,.55), 0 0 36px rgba(74,222,128,.2); }
+  .dark .neon-purple{ box-shadow: 0 0 18px rgba(192,38,211,.5), 0 0 40px rgba(192,38,211,.18); }
+
+  /* Neon header border */
+  .dark header {
+    border-bottom-color: rgba(0,229,255,.25) !important;
+    box-shadow: 0 1px 0 0 rgba(0,229,255,.12), 0 4px 24px rgba(0,0,0,.5);
   }
 }
 
@@ -329,7 +372,68 @@
   }
 }
 
-/* SpeakEasy Halloween presentation layer */
+/* ─── Radix UI portals — force dark theme ───────────────────
+   Portals render at <body> level, outside any component tree,
+   but <html> carries .dark so CSS variables work. We add
+   explicit property rules so browsers without variable support
+   also get the right colours.                               */
+.dark [data-radix-popper-content-wrapper] {
+  --tw-shadow: 0 8px 32px rgba(0,0,0,.7);
+}
+
+/* Select / Combobox dropdown */
+.dark [role="listbox"],
+.dark [data-radix-select-content] {
+  background: hsl(222 28% 16%) !important;
+  color: hsl(210 25% 92%) !important;
+  border: 1px solid rgba(74,222,128,.35) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.65), 0 0 1px rgba(74,222,128,.2) !important;
+}
+
+/* Select items */
+.dark [role="option"] {
+  color: hsl(210 25% 90%) !important;
+}
+.dark [role="option"]:hover,
+.dark [role="option"][data-highlighted],
+.dark [role="option"]:focus {
+  background: hsl(185 38% 22%) !important;
+  color: #a5f3fc !important;
+}
+
+/* Dropdown menus (DropdownMenu, ContextMenu, etc.) */
+.dark [role="menu"],
+.dark [data-radix-dropdown-menu-content],
+.dark [data-radix-context-menu-content] {
+  background: hsl(222 28% 16%) !important;
+  color: hsl(210 25% 92%) !important;
+  border: 1px solid rgba(74,222,128,.35) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.65) !important;
+}
+.dark [role="menuitem"]:hover,
+.dark [role="menuitem"][data-highlighted] {
+  background: hsl(185 38% 22%) !important;
+  color: #a5f3fc !important;
+}
+
+/* Tooltip */
+.dark [data-radix-tooltip-content] {
+  background: hsl(222 28% 20%) !important;
+  color: hsl(210 25% 92%) !important;
+  border: 1px solid rgba(74,222,128,.3) !important;
+}
+
+/* Dialog / AlertDialog overlays */
+.dark [data-radix-dialog-overlay],
+.dark [data-radix-alert-dialog-overlay] {
+  background: rgba(3,5,10,.8) !important;
+}
+.dark [data-radix-dialog-content],
+.dark [data-radix-alert-dialog-content] {
+  background: hsl(222 28% 14%) !important;
+  color: hsl(210 25% 92%) !important;
+  border: 1px solid rgba(74,222,128,.3) !important;
+}
 .landing-page { position: relative; isolation: isolate; transition: background-color .4s ease, color .4s ease; }
 .landing-page .tech-ribbon { background: rgba(255,255,255,.72); }
 .landing-night { background: #090611 !important; color: #f8f3ff !important; }
@@ -351,33 +455,118 @@
 .landing-night .draw-mock { background: #321a1d !important; border-color: rgba(251,146,60,.4) !important; }
 .landing-night .cursor-mock { background: #241334 !important; border-color: rgba(232,121,249,.4) !important; }
 .landing-night .solution-preview { background: radial-gradient(circle at 50% 20%, rgba(168,85,247,.12), transparent 50%); }
-.dark body { background: radial-gradient(circle at 50% -15%, #321050 0%, #10091c 38%, #05070d 100%); }
-.dark .bg-card { background: #121a23 !important; }
-.dark .border-border { border-color: #263746 !important; }
-.dark .border-border { border-color: rgba(74, 222, 128, .55) !important; box-shadow: 0 0 10px rgba(74, 222, 128, .08); }
-.dark .bg-muted { background: #182532 !important; }
-.dark .text-muted-foreground { color: #a8b8c8 !important; }
-.dark .text-primary { color: #7dd3fc !important; }
-.dark .bg-primary { background: #3b82f6 !important; }
-.dark .text-violet-600, .dark .text-purple-600 { color: #d946ef !important; }
-.dark .border-violet-200, .dark .border-violet-300, .dark .border-fuchsia-300 { border-color: rgba(217, 70, 239, .7) !important; box-shadow: 0 0 14px rgba(217, 70, 239, .16); }
-.dark .border-emerald-200, .dark .border-emerald-300 { border-color: rgba(74, 222, 128, .75) !important; }
-.dark .bg-destructive { background: #ef4444 !important; }
-.dark button[data-state="active"], .dark button:hover { text-shadow: 0 0 10px rgba(125,211,252,.3); }
-.dark .bg-green-50, .dark .bg-emerald-50 { background: #10271f !important; }
-.dark .bg-white { background: #f8fafc !important; color: #0f172a; }
-.dark .shadow-lg, .dark .shadow-xl, .dark .shadow-2xl { box-shadow: 0 12px 35px rgba(0,0,0,.42), 0 0 18px rgba(56,189,248,.08); }
+/* ─── Global dark-mode base ─────────────────────────────── */
+.dark body {
+  background: radial-gradient(ellipse at 55% -5%, #091a14 0%, #07101d 40%, #050810 100%);
+  min-height: 100vh;
+}
+
+/* ─── Layout surfaces ───────────────────────────────────── */
+/* card is visibly lighter than bg — 14% vs 7% lightness */
+.dark .bg-card        { background: hsl(222 28% 14%) !important; }
+.dark .bg-muted       { background: hsl(222 24% 20%) !important; }
+.dark .bg-background  { background: hsl(222 32% 7%)  !important; }
+.dark .bg-white       { background: #f8fafc !important; color: #0f172a; }
+
+/* ─── Borders & glows ───────────────────────────────────── */
+.dark .border-border {
+  border-color: rgba(74,222,128,.35) !important;
+  box-shadow: none;
+}
+.dark .border-primary\/20, .dark .border-primary\/30 {
+  border-color: rgba(0,210,235,.3) !important;
+}
+.dark .border-violet-200, .dark .border-violet-300,
+.dark .border-fuchsia-300\/30, .dark .border-fuchsia-300 {
+  border-color: rgba(192,38,211,.5) !important;
+}
+.dark .border-emerald-200, .dark .border-emerald-300 {
+  border-color: rgba(74,222,128,.5) !important;
+}
+.dark .border-orange-200 {
+  border-color: rgba(251,146,60,.4) !important;
+}
+
+/* ─── Text ──────────────────────────────────────────────── */
+.dark .text-foreground        { color: hsl(210 25% 92%) !important; }
+.dark .text-muted-foreground  { color: hsl(215 20% 68%) !important; }
+.dark .text-primary           { color: #22d3ee !important; }
+.dark .text-violet-600, .dark .text-purple-600  { color: #d946ef !important; }
+.dark .text-emerald-500, .dark .text-emerald-600,
+.dark .text-green-500         { color: #4ade80 !important; }
+.dark .text-cyan-300, .dark .text-cyan-400      { color: #67e8f9 !important; }
+
+/* ─── Filled colours ────────────────────────────────────── */
+.dark .bg-primary             { background: #22d3ee !important; }
+.dark .bg-primary\/5          { background: rgba(0,210,235,.06) !important; }
+.dark .bg-primary\/10         { background: rgba(0,210,235,.12) !important; }
+.dark .bg-primary-light       { background: hsl(185 50% 20%) !important; }
+.dark .bg-orange-500 {
+  background: #f97316 !important;
+  box-shadow: 0 0 16px rgba(249,115,22,.35);
+}
+.dark .bg-orange-50\/70, .dark .bg-orange-50 {
+  background: hsl(32 35% 16%) !important;
+}
+.dark .bg-violet-600 {
+  background: hsl(288 75% 45%) !important;
+  box-shadow: 0 0 16px rgba(192,38,211,.4);
+}
+.dark .bg-violet-100 { background: rgba(192,38,211,.18) !important; }
+.dark .bg-emerald-500, .dark .bg-emerald-400 {
+  background: #34d399 !important;
+  color: #052118 !important;
+}
+.dark .bg-emerald-50          { background: hsl(142 30% 14%) !important; }
+.dark .bg-green-50            { background: hsl(142 30% 14%) !important; }
+.dark .bg-destructive         { background: #ef4444 !important; }
+.dark .bg-slate-950           { background: #060b14 !important; }
+.dark .bg-\[#1b1025\], .dark .bg-\[#120a1b\] { background: #0a0d16 !important; }
+
+/* ─── Shadows ───────────────────────────────────────────── */
+.dark .shadow-sm  { box-shadow: 0 1px 3px rgba(0,0,0,.4) !important; }
+.dark .shadow-lg, .dark .shadow-xl, .dark .shadow-2xl {
+  box-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 1px rgba(74,222,128,.1) !important;
+}
+
+/* ─── Inputs ────────────────────────────────────────────── */
+.dark input, .dark textarea, .dark select {
+  background: hsl(222 24% 12%);
+  color: hsl(210 25% 90%);
+  border-color: rgba(74,222,128,.3);
+}
+.dark input::placeholder, .dark textarea::placeholder { color: hsl(215 15% 45%); }
+
+/* ─── Canvas stays white for drawing ───────────────────── */
 .dark canvas { background: #f8fafc !important; }
-.dark [style*="background-color"] { background-color: #203344 !important; }
-.dark [style*="backgroundColor"] { background-color: #203344 !important; }
-.dark .bg-orange-500 { background: #f97316 !important; box-shadow: 0 0 18px rgba(249,115,22,.25); }
-.dark .bg-violet-600 { background: #a21caf !important; box-shadow: 0 0 18px rgba(217,70,239,.45); }
-.dark .text-emerald-500, .dark .text-emerald-600, .dark .text-green-500 { color: #4ade80 !important; }
-.dark .text-cyan-300, .dark .text-cyan-400 { color: #67e8f9 !important; }
-.dark .rounded-xl, .dark .rounded-2xl { border-color: color-mix(in srgb, currentColor 8%, rgba(74,222,128,.32)); }
-.dark .bg-emerald-500, .dark .bg-emerald-400 { background: #34d399 !important; color: #06251a !important; }
-.dark .bg-slate-950 { background: #070b12 !important; }
-.dark input, .dark textarea, .dark select { background: #101923; color: #f8fafc; border-color: #334155; }
+
+/* ─── Symbol tile backgrounds ───────────────────────────── */
+/* These are applied via Tailwind dark: variants in SymbolButton.tsx  */
+/* Below are fallbacks via CSS variable hsl() which needs lightness ≥ 20% */
+.dark .bg-word-noun      { background: hsl(185 45% 20%) !important; }
+.dark .bg-word-verb      { background: hsl(142 38% 20%) !important; }
+.dark .bg-word-adjective { background: hsl(288 35% 24%) !important; }
+.dark .bg-word-other     { background: hsl(32  45% 22%) !important; }
+
+/* ─── Board card mini-cell thumbnails ───────────────────── */
+/* The inline `backgroundColor` from symbol data is light-mode color (#E3F2FD etc.)  */
+/* Replace inline styles on board thumbnail cells in dark mode                        */
+.dark [class*="board-mini-cell"],
+.dark .grid.grid-cols-4 > span[style] {
+  background-color: hsl(222 24% 22%) !important;
+  color: #67e8f9 !important;
+}
+
+/* ─── Hover glows on symbol tiles ───────────────────────── */
+.dark .hover\:border-primary:hover   { border-color: #22d3ee !important; box-shadow: 0 0 12px rgba(0,210,235,.3); }
+.dark .hover\:border-secondary:hover { border-color: #4ade80 !important; box-shadow: 0 0 12px rgba(74,222,128,.3); }
+.dark .hover\:border-accent:hover    { border-color: #d946ef !important; box-shadow: 0 0 12px rgba(192,38,211,.3); }
+
+/* ─── Speak / primary buttons on dark ───────────────────── */
+.dark .bg-secondary { background: hsl(142 80% 44%) !important; }
+
+/* Soften button text-shadow — was too aggressive */
+.dark button:hover { text-shadow: none; }
 .horror-floaters { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .horror-floaters span { position: absolute; font-size: clamp(1.4rem, 3vw, 3rem); filter: drop-shadow(0 0 12px rgba(244,114,182,.8)); opacity: .72; animation: haunted-drift 14s linear infinite; }
 .horror-floaters span:nth-child(1) { left: 8%; animation-delay: -2s; }

@@ -1,6 +1,6 @@
-{
+﻿{
   "app": {
-    "name": "SpeakEasy",
+    "name": "WispVoice",
     "tagline": "Kuwezesha Mawasiliano kwa Wote"
   },
   "nav": {
@@ -34,7 +34,7 @@
     "makingDifference": "Kuleta Mabadiliko",
     "makingDifferenceDesc": "Sikia kutoka kwa jumuiya yetu ya watumiaji na walezi.",
     "readyToStart": "Tayari Kuanza Kuwasiliana?",
-    "readyToStartDesc": "Jiunge na maelfu ya watumiaji ambao wamepata sauti yao na SpeakEasy.",
+    "readyToStartDesc": "Jiunge na maelfu ya watumiaji ambao wamepata sauti yao na WispVoice.",
     "startNow": "Anza Kuwasiliana Sasa",
     "accessibilityCommitted": "Imejitolea kwa Ufikiaji"
   },

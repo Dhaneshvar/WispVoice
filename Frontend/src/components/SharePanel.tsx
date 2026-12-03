@@ -39,7 +39,7 @@ export default function SharePanel({ isOpen, onClose, sentences = [], boardName 
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `speakeasy-sentences-${new Date().toISOString().split("T")[0]}.txt`;
+    a.download = `wispvoice-sentences-${new Date().toISOString().split("T")[0]}.txt`;
     a.click();
     URL.revokeObjectURL(url);
 
