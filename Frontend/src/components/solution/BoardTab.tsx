@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import {
   Clock,
   Sparkles,
   Loader2
+  ,Search, ChevronUp, ChevronDown
 } from "lucide-react";
 import type { Board, Symbol, Word, Sentence, AISuggestion } from "@/types/aac";
 import type { ToneMode } from "@/components/ToneModeSelector";
@@ -21,6 +22,7 @@ import { Progress } from "@/components/ui/progress";
 import GhostCamPreview from "@/components/solution/GhostCamPreview";
 import ActionFeedback from "@/components/solution/ActionFeedback";
 import SketchSpellPanel from "@/components/solution/SketchSpellPanel";
+import { getContextualSymbols } from "@/lib/contextualSuggestions";
 
 interface BoardTabProps {
   toneMode: ToneMode;
@@ -76,12 +78,24 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [boardQuery, setBoardQuery] = useState("");
   const [showHistory, setShowHistory] = useState(false);
   const [leftWidth, setLeftWidth] = useState(140);
   const [rightWidth, setRightWidth] = useState(320);
   const resizing = useRef<"left" | "right" | null>(null);
   const startResize = (side: "left" | "right") => { resizing.current = side; const move = (event: PointerEvent) => { if (resizing.current === "left") setLeftWidth(Math.max(96, Math.min(280, event.clientX - 12))); if (resizing.current === "right") setRightWidth(Math.max(240, Math.min(520, window.innerWidth - event.clientX - 12))); }; const end = () => { resizing.current = null; window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); }; window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); };
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const contextualSymbols = useMemo(() => getContextualSymbols(selectedWords, boards), [selectedWords, boards]);
+  const visibleBoards = useMemo(() => {
+    const query = boardQuery.trim().toLowerCase();
+    if (!query) return boards;
+    return boards.filter((board) => board.name.toLowerCase().includes(query) || board.symbols.some((symbol) => symbol.label.toLowerCase().includes(query)));
+  }, [boardQuery, boards]);
+  const cycleBoard = (direction: 1 | -1) => {
+    const list = visibleBoards.length ? visibleBoards : boards;
+    const index = Math.max(0, list.findIndex((board) => board.id === activeBoard.id));
+    setActiveBoard(list[(index + direction + list.length) % list.length]);
+  };
 
   // Generate AI suggestions based on selected words (only when >= 2 words)
   const generateSuggestions = useCallback(async (words: Word[]) => {
@@ -355,11 +369,13 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
           {uploadError && (
             <p className="text-xs text-destructive mt-1 text-center">{uploadError}</p>
           )}
+          <div className="mt-2 flex items-center gap-1 rounded-lg border border-border bg-background px-2"><Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /><input value={boardQuery} onChange={(event) => setBoardQuery(event.target.value)} placeholder="Find bed, water..." className="min-w-0 flex-1 bg-transparent py-2 text-xs outline-none" aria-label="Search boards and symbols" /></div>
+          <div className="mt-2 flex items-center justify-between gap-1"><Button size="icon" variant="outline" onClick={() => cycleBoard(-1)} title="Previous board" className="h-7 w-7"><ChevronUp className="h-3.5 w-3.5" /></Button><span className="truncate text-[10px] text-muted-foreground">{visibleBoards.length} board{visibleBoards.length === 1 ? "" : "s"} found</span><Button size="icon" variant="outline" onClick={() => cycleBoard(1)} title="Next board" className="h-7 w-7"><ChevronDown className="h-3.5 w-3.5" /></Button></div>
         </div>
 
         {/* Board Thumbnails */}
         <div className="flex lg:flex-col gap-2 flex-1">
-          {boards.map((board) => (
+          {visibleBoards.map((board) => (
             <button
               key={board.id}
               onClick={() => setActiveBoard(board)}
@@ -382,6 +398,12 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
 
       {/* Center: Main Board Area */}
       <div className="flex-1 flex flex-col gap-3 min-w-0">
+        {contextualSymbols.length > 0 && (
+          <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 shadow-sm">
+            <div className="mb-2 flex items-center justify-between"><div><p className="text-sm font-semibold text-primary">Suggested next words</p><p className="text-[11px] text-muted-foreground">Based on “{selectedWords.at(-1)?.text}”</p></div><span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-medium text-primary">Contextual</span></div>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-8">{contextualSymbols.map((symbol) => <button key={`context-${symbol.id}`} onClick={() => handleSymbolClick(symbol)} className="rounded-lg border border-primary/20 bg-card p-2 text-center transition hover:border-primary hover:shadow-md"><span className="block truncate text-xs font-semibold">{symbol.label}</span><span className="mt-1 block text-[10px] text-muted-foreground">Add next</span></button>)}</div>
+          </div>
+        )}
         {/* SYMBOL GRID - NOW FIRST AND PROMINENT */}
         <div className="flex-1 bg-card rounded-xl border-2 border-primary/20 p-4 overflow-auto custom-scrollbar shadow-lg">
           <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">

@@ -41,6 +41,7 @@ def run():
     blink_threshold = 0.21
     closed_frames = 0
     open_frames = 0
+    last_scroll = 0.0
     try:
       with mp.solutions.face_mesh.FaceMesh(max_num_faces=1, refine_landmarks=True, min_detection_confidence=.6, min_tracking_confidence=.6) as mesh:
         while True:
@@ -60,6 +61,12 @@ def run():
                 smooth_x += (target_x - smooth_x) * .22
                 smooth_y += (target_y - smooth_y) * .22
                 pyautogui.moveTo(int(smooth_x), int(smooth_y), _pause=False)
+                now = time.monotonic()
+                if now - last_scroll > .22:
+                    if nose.y < .12:
+                        pyautogui.scroll(2); last_scroll = now
+                    elif nose.y > .88:
+                        pyautogui.scroll(-2); last_scroll = now
 
                 current_ear = (ear(points, LEFT_EYE) + ear(points, RIGHT_EYE)) / 2
                 if len(open_ears) < 45 and closed_since is None:
@@ -87,7 +94,8 @@ def run():
                         click_state = "blink too long"
                 else:
                     click_state = "eyes closed" if is_closed else "eyes open"
-                cv2.putText(frame, f"Nose cursor ON | {click_state} | EAR {current_ear:.2f} / {blink_threshold:.2f}", (18, 34), cv2.FONT_HERSHEY_SIMPLEX, .58, (0, 230, 120), 2)
+                scroll_state = "scroll up" if nose.y < .12 else "scroll down" if nose.y > .88 else ""
+                cv2.putText(frame, f"Nose cursor ON | {click_state} | {scroll_state} | EAR {current_ear:.2f} / {blink_threshold:.2f}", (18, 34), cv2.FONT_HERSHEY_SIMPLEX, .52, (0, 230, 120), 2)
             else:
                 cv2.putText(frame, "Move into camera frame", (18, 34), cv2.FONT_HERSHEY_SIMPLEX, .7, (0, 180, 255), 2)
             cv2.imshow("GhostCursor - ESC to stop | C to recalibrate", frame)

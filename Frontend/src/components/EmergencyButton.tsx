@@ -69,7 +69,7 @@ export default function EmergencyButton() {
     const gain = audio.createGain();
     oscillator.type = "sawtooth"; oscillator.frequency.value = 720; gain.gain.value = 0.08;
     oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + 0.45);
-    fetch("http://127.0.0.1:5000/api/emergency", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: phrase }) }).catch(() => undefined);
+    fetch("http://127.0.0.1:5000/api/emergency", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category: key, label: phrase }) }).catch(() => undefined);
   };
 
   return (

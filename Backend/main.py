@@ -14,13 +14,22 @@ app = Flask(__name__)
 @app.route("/api/emergency", methods=["POST"])
 def emergency_alert():
     data = request.get_json(silent=True) or {}
-    phrase = str(data.get("message", "Emergency alert from WispVoice"))
+    category = str(data.get("category", "needHelp"))
+    username = os.getenv("WISPVOICE_USER_NAME", "The WispVoice user")
+    messages = {
+        "needHelp": f"{username} is calling you for help. Please go near them as soon as possible.",
+        "inPain": f"{username} is suffering from pain or discomfort. Please go near them and check on them.",
+        "callCaregiver": f"{username} is requesting you to come near them. Please respond as soon as possible.",
+        "medicalEmergency": f"{username} may be experiencing a medical emergency. Please go near them immediately and call a doctor or emergency services if necessary.",
+    }
+    phrase = messages.get(category, f"{username} needs your attention. Please go near them.")
     sid, token = os.getenv("TWILIO_ACCOUNT_SID"), os.getenv("TWILIO_AUTH_TOKEN")
     sender, recipient = os.getenv("TWILIO_WHATSAPP_FROM"), os.getenv("CARETAKER_WHATSAPP_TO")
     if not all([sid, token, sender, recipient]):
         return jsonify({"success": False, "error": "Twilio WhatsApp is not configured in .env"}), 503
     try:
-        response = requests.post(f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json", auth=(sid, token), data={"From": sender, "To": recipient, "Body": f"WispVoice emergency alert: {phrase}"}, timeout=15)
+        body = f"WispVoice emergency alert:\n\nMessage: {phrase}\n\nAlert Category: {data.get('label', category)}"
+        response = requests.post(f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json", auth=(sid, token), data={"From": sender, "To": recipient, "Body": body}, timeout=15)
         response.raise_for_status()
         return jsonify({"success": True, "sid": response.json().get("sid")})
     except requests.RequestException as error:
