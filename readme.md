@@ -118,6 +118,8 @@ Categories include help, pain, call caregiver, and medical emergency.
 
 Create `Backend/.env` locally. Never commit it. Use `Backend/.env.example` as the template.
 
+For deployment, create `Frontend/.env` from `Frontend/.env.example` and set `VITE_API_URL` to the public Render backend URL. The frontend falls back to the local Flask URL when this variable is not set.
+
 ### AI provider
 
 Choose one provider:

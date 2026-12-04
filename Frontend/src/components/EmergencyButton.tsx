@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { apiUrl } from "@/lib/api";
 import {
   AlertTriangle,
   X,
@@ -69,7 +70,7 @@ export default function EmergencyButton() {
     const gain = audio.createGain();
     oscillator.type = "sawtooth"; oscillator.frequency.value = 720; gain.gain.value = 0.08;
     oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + 0.45);
-    fetch("http://127.0.0.1:5000/api/emergency", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category: key, label: phrase }) }).catch(() => undefined);
+    fetch(apiUrl("/api/emergency"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category: key, label: phrase }) }).catch(() => undefined);
   };
 
   return (

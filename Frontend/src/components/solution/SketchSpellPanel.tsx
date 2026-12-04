@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Loader2, Pencil, Redo2, Sparkles, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { apiUrl } from "@/lib/api";
 
 const COLORS = ["#1e1e2e", "#ef4444", "#3b82f6", "#22c55e", "#f97316", "#a855f7"];
 const SIZES = [3, 6, 12, 20];
@@ -112,7 +113,7 @@ export default function SketchSpellPanel() {
     setLoading(true);
     try {
       const image = canvasRef.current?.toDataURL("image/png");
-      const response = await fetch("http://127.0.0.1:5000/api/draw-identify", {
+      const response = await fetch(apiUrl("/api/draw-identify"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image }),

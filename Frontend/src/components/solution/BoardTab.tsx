@@ -20,6 +20,7 @@ import WordPill from "@/components/solution/WordPill";
 import { parseOBZFile } from "@/lib/obzParser";
 import { Progress } from "@/components/ui/progress";
 import GhostCamPreview from "@/components/solution/GhostCamPreview";
+import { apiUrl } from "@/lib/api";
 import ActionFeedback from "@/components/solution/ActionFeedback";
 import SketchSpellPanel from "@/components/solution/SketchSpellPanel";
 import { getContextualSymbols } from "@/lib/contextualSuggestions";
@@ -114,7 +115,7 @@ export default function BoardTab({ toneMode }: BoardTabProps) {
       const wordTexts = words.map(w => w.text);
       console.log("w", wordTexts);
       
-      const response = await fetch('http://127.0.0.1:5000/api/board-complete', {
+      const response = await fetch(apiUrl('/api/board-complete'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ words: wordTexts, tone: toneMode })

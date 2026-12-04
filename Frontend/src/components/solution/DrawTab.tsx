@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { apiUrl } from "@/lib/api";
 import {
   Pencil,
   Eraser,
@@ -185,7 +186,7 @@ export default function DrawTab({ toneMode }: DrawTabProps) {
       // Get base64 image from canvas
       const base64Image = canvas.toDataURL('image/png');
       
-      const response = await fetch('http://127.0.0.1:5000/api/draw-identify', {
+      const response = await fetch(apiUrl('/api/draw-identify'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -251,7 +252,7 @@ export default function DrawTab({ toneMode }: DrawTabProps) {
     setAiError(null);
     
     try {
-  const response = await fetch("http://127.0.0.1:5000/api/drawComplete", {
+  const response = await fetch(apiUrl("/api/drawComplete"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ words, tone: toneMode })
